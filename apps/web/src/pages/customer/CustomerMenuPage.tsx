@@ -73,7 +73,6 @@ export function CustomerMenuPage() {
 
   const [search, setSearch] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('ALL');
-  const [dietaryFilter, setDietaryFilter] = useState<'ALL' | 'veg' | 'non_veg' | 'egg'>('ALL');
   const [sortBy, setSortBy] = useState<'popular' | 'price_asc' | 'price_desc' | 'prep_asc'>('popular');
 
   const [cart, setCart] = useState<CartEntry[]>([]);
@@ -210,8 +209,8 @@ export function CustomerMenuPage() {
   const filteredItems = useMemo(() => {
     const q = search.trim().toLowerCase();
     const list = menuItems.filter((item) => {
+      if (item.dietary_type !== 'veg') return false;
       if (selectedCategory !== 'ALL' && item.category_id !== selectedCategory) return false;
-      if (dietaryFilter !== 'ALL' && item.dietary_type !== dietaryFilter) return false;
       if (!q) return true;
       return (
         item.name.toLowerCase().includes(q) ||
@@ -227,7 +226,7 @@ export function CustomerMenuPage() {
       if (sortBy === 'prep_asc') return a.prep_time_minutes - b.prep_time_minutes;
       return Number(b.is_popular) - Number(a.is_popular);
     });
-  }, [menuItems, selectedCategory, dietaryFilter, search, sortBy]);
+  }, [menuItems, selectedCategory, search, sortBy]);
 
   const cartBreakdown = useMemo(() => {
     return calculateBillingBreakdown({
@@ -410,6 +409,9 @@ export function CustomerMenuPage() {
                 <span className="rounded-md bg-ember-50 px-2 py-0.5 font-mono font-bold text-ember-700">
                   Table {sessionState?.session.tableNumber || tableCode}
                 </span>
+                <span className="inline-flex items-center gap-1 rounded-md border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[11px] font-bold text-emerald-800">
+                  100% Pure Veg
+                </span>
                 {sessionState && (
                   <span className="hidden font-mono text-[11px] sm:inline">
                     {sessionState.session.sessionCode}
@@ -495,16 +497,9 @@ export function CustomerMenuPage() {
               </div>
 
               <div className="flex items-center gap-2">
-                <select
-                  value={dietaryFilter}
-                  onChange={(e) => setDietaryFilter(e.target.value as typeof dietaryFilter)}
-                  className="rounded-xl border border-stone-200 bg-white px-3 py-2.5 text-xs font-semibold text-stone-700"
-                >
-                  <option value="ALL">All Dietary</option>
-                  <option value="veg">Veg Only</option>
-                  <option value="non_veg">Non-Veg Only</option>
-                  <option value="egg">Egg</option>
-                </select>
+                <span className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2.5 text-xs font-bold text-emerald-800">
+                  <DietaryBadge type="veg" /> Pure Veg Only
+                </span>
 
                 <select
                   value={sortBy}

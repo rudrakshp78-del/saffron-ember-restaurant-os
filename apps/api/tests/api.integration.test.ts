@@ -328,7 +328,7 @@ describe('Restaurant QR Ordering, Kitchen & Counter Billing API Integration', ()
     expect(aiRes.status).toBe(200);
     expect(aiRes.body.suggestedItems.length).toBeGreaterThan(0);
     const ids = aiRes.body.suggestedItems.map((i: { id: string }) => i.id);
-    expect(ids).not.toContain('44444444-4444-4444-8444-444444444420'); // unavailable lobster excluded
+    expect(ids).not.toContain('44444444-4444-4444-8444-444444444420'); // unavailable seasonal special excluded
   });
 
   it('Scenario 10: Handles concurrent multi-table ordering bursts cleanly without cross-leakage', async () => {
@@ -391,6 +391,53 @@ describe('Restaurant QR Ordering, Kitchen & Counter Billing API Integration', ()
       .send({ tableSessionId: goodQr.body.session.id });
     expect(invBlocked.status).toBe(400);
     expect(invBlocked.body.error.code).toBe('BILLING_SETTINGS_INCOMPLETE');
+  });
+
+  it('Enforces 100% Pure Veg customer menu filtering and blocks non-veg/egg creation by owners', async () => {
+    // Inject a legacy non_veg item into repository state to verify customer API filtering
+    repo.menuItems.push({
+      id: '44444444-4444-4444-8444-444444444499',
+      restaurant_id: repo.restaurant.id,
+      category_id: '33333333-3333-4333-8333-333333333301',
+      kitchen_station_id: '22222222-2222-4222-8222-222222222201',
+      name: 'Legacy Non-Veg Dish',
+      description: 'Should not appear to customers',
+      price_paise: 40000,
+      dietary_type: 'non_veg',
+      prep_time_minutes: 15,
+      gst_rate_bps: 500,
+      tax_category: 'RESTAURANT_FOOD',
+      image_url: null,
+      allergens: [],
+      ingredients_summary: 'Legacy',
+      spice_level: 'Medium',
+      is_popular: false,
+      is_available: true,
+      price_version: 1,
+      customizations: [],
+    });
+
+    const restRes = await request(app).get('/api/customer/restaurant');
+    expect(restRes.status).toBe(200);
+    const items = restRes.body.catalog.items as Array<{ id: string; dietary_type: string }>;
+    expect(items.every((i) => i.dietary_type === 'veg')).toBe(true);
+    expect(items.some((i) => i.id === '44444444-4444-4444-8444-444444444499')).toBe(false);
+
+    const rejectCreate = await request(app)
+      .post('/api/owner/menu')
+      .set('Authorization', 'Bearer token-owner')
+      .send({
+        categoryId: '33333333-3333-4333-8333-333333333301',
+        kitchenStationId: '22222222-2222-4222-8222-222222222201',
+        name: 'Test Chicken Dish',
+        description: 'Should be rejected',
+        pricePaise: 35000,
+        dietaryType: 'non_veg',
+        prepTimeMinutes: 15,
+        gstRateBps: 500,
+      });
+    expect(rejectCreate.status).toBe(400);
+    expect(rejectCreate.body.error.code).toBe('PURE_VEG_ONLY');
   });
 
   it('Static Package Compliance: Zero online payment gateway dependencies installed', () => {

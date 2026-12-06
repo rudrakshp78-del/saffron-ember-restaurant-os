@@ -28,12 +28,20 @@ export function createCustomerRouter(
   const router = Router();
   const requireSession = requireCustomerSession(repo, hmacSecret);
 
-  // Public restaurant branding & live menu catalog (non-sensitive)
+  const getPureVegCatalog = async (restaurantId: string) => {
+    const catalog = await repo.getMenuCatalog(restaurantId, true);
+    return {
+      ...catalog,
+      items: catalog.items.filter((item) => item.dietary_type === 'veg'),
+    };
+  };
+
+  // Public restaurant branding & live pure-veg menu catalog (non-sensitive)
   router.get(
     '/restaurant',
     asyncHandler(async (_req, res) => {
       const { restaurant, settings } = await repo.getDefaultRestaurant(config.defaultRestaurantSlug);
-      const catalog = await repo.getMenuCatalog(restaurant.id, true);
+      const catalog = await getPureVegCatalog(restaurant.id);
       res.json({
         restaurant: {
           id: restaurant.id,
@@ -161,7 +169,7 @@ export function createCustomerRouter(
       const session = req.customerSession!;
       const [{ settings }, catalog] = await Promise.all([
         repo.getDefaultRestaurant(config.defaultRestaurantSlug),
-        repo.getMenuCatalog(session.restaurant_id, true),
+        getPureVegCatalog(session.restaurant_id),
       ]);
 
       const { items } = req.body as { items: Parameters<typeof validateCartAgainstMenu>[0] };
@@ -199,7 +207,7 @@ export function createCustomerRouter(
 
       const [{ settings }, catalog] = await Promise.all([
         repo.getDefaultRestaurant(config.defaultRestaurantSlug),
-        repo.getMenuCatalog(session.restaurant_id, true),
+        getPureVegCatalog(session.restaurant_id),
       ]);
 
       const { billableItems, changes, totalPrepMinutes } = validateCartAgainstMenu(
@@ -409,7 +417,7 @@ export function createCustomerRouter(
       const session = req.customerSession!;
       const [{ restaurant }, catalog] = await Promise.all([
         repo.getDefaultRestaurant(config.defaultRestaurantSlug),
-        repo.getMenuCatalog(session.restaurant_id, true),
+        getPureVegCatalog(session.restaurant_id),
       ]);
 
       const { message, dietaryPreference, history } = req.body as {

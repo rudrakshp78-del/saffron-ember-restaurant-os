@@ -30,10 +30,10 @@ interface AiConciergeDrawerProps {
 }
 
 const QUICK_PROMPTS = [
-  'What is your best vegetarian food?',
+  'What are your chef special pure veg dishes?',
   'Recommend quick dishes under 15 min',
   'Suggest a great Indian dinner combo',
-  'Any nut-free desserts?',
+  'Any nut-free eggless desserts?',
 ];
 
 export function AiConciergeDrawer({
@@ -48,7 +48,7 @@ export function AiConciergeDrawer({
     {
       role: 'assistant',
       content:
-        'Hello! I am your menu concierge. Ask me about our live dishes, vegetarian favorites, spice levels, ingredients, or allergens — I only recommend dishes verified as currently available in our kitchen.',
+        'Hello! I am your Pure Veg Menu Concierge. All dishes in our kitchen are 100% Vegetarian & Eggless. Ask me about signature curries, sourdough pizzas, spice levels, ingredients, or allergens!',
     },
   ]);
   const [input, setInput] = useState('');

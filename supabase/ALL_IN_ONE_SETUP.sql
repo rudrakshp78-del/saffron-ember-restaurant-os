@@ -947,8 +947,8 @@ CREATE POLICY "Authenticated staff update menu images"
 
 
 -- ============================================================================
--- Seed Data: Saffron & Ember Kitchen
--- Includes 10 categories, 4 kitchen stations, 10 tables, 22 multi-cuisine
+-- Seed Data: Saffron & Ember Kitchen (100% Pure Vegetarian)
+-- Includes 10 categories, 4 kitchen stations, 10 tables, 20 pure veg
 -- dishes with customizations, ingredients & recipe links.
 -- Safe to run repeatedly (idempotent deterministic UUIDs).
 -- ============================================================================
@@ -977,16 +977,16 @@ DECLARE
 
   -- Sample Dishes for customizations & recipes
   v_item_paneer_tikka UUID := '44444444-4444-4444-8444-444444444401';
-  v_item_butter_chicken UUID := '44444444-4444-4444-8444-444444444403';
+  v_item_paneer_makhani UUID := '44444444-4444-4444-8444-444444444403';
   v_item_dal_makhani UUID := '44444444-4444-4444-8444-444444444404';
   v_item_garlic_naan UUID := '44444444-4444-4444-8444-444444444405';
   v_item_margherita UUID := '44444444-4444-4444-8444-444444444411';
-  v_item_truffle_burger UUID := '44444444-4444-4444-8444-444444444413';
+  v_item_veg_burger UUID := '44444444-4444-4444-8444-444444444413';
   v_item_mango_lassi UUID := '44444444-4444-4444-8444-444444444415';
 
   -- Ingredients
   v_ing_paneer UUID := '55555555-5555-4555-8555-555555555501';
-  v_ing_chicken UUID := '55555555-5555-4555-8555-555555555502';
+  v_ing_mushrooms UUID := '55555555-5555-4555-8555-555555555502';
   v_ing_flour UUID := '55555555-5555-4555-8555-555555555503';
   v_ing_mozzarella UUID := '55555555-5555-4555-8555-555555555504';
   v_ing_mango UUID := '55555555-5555-4555-8555-555555555505';
@@ -1068,16 +1068,16 @@ BEGIN
      32000, 'veg', 14, 500, 'https://images.unsplash.com/photo-1567188040759-fb8a883dc6d8?auto=format&fit=crop&w=800&q=80',
      ARRAY['Dairy'], 'Cottage cheese, yogurt, bell peppers, red onion, Kashmiri chilli', 'Medium', TRUE, TRUE),
 
-    ('44444444-4444-4444-8444-444444444402', v_rest_id, v_cat_starters, v_st_tandoor, 'Tandoori Murgh Malai Tikka',
-     'Succulent chicken morsels glazed with cream cheese, cardamom, and white pepper.',
-     38000, 'non_veg', 16, 500, 'https://images.unsplash.com/photo-1599487488170-d11ec9c172f0?auto=format&fit=crop&w=800&q=80',
-     ARRAY['Dairy', 'Tree Nuts'], 'Boneless chicken thigh, cream, cashew paste, green cardamom', 'Mild', TRUE, TRUE),
+    ('44444444-4444-4444-8444-444444444402', v_rest_id, v_cat_starters, v_st_tandoor, 'Tandoori Stuffed Mushroom Tikka',
+     'Juicy button mushrooms stuffed with spiced paneer & herbs, glazed in saffron yogurt over charcoal.',
+     31000, 'veg', 15, 500, 'https://images.unsplash.com/photo-1567188040759-fb8a883dc6d8?auto=format&fit=crop&w=800&q=80',
+     ARRAY['Dairy', 'Tree Nuts'], 'Button mushrooms, cottage cheese, hung curd, cashew paste, cardamom', 'Mild', TRUE, TRUE),
 
     -- Indian Food & Main Course
-    (v_item_butter_chicken, v_rest_id, v_cat_indian, v_st_main, 'Old Delhi Butter Chicken',
-     'Charcoal-grilled tikka simmered in velvety San Marzano tomato and fenugreek makhani gravy.',
-     44000, 'non_veg', 18, 500, 'https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?auto=format&fit=crop&w=800&q=80',
-     ARRAY['Dairy', 'Tree Nuts'], 'Tandoori chicken, tomato puree, cultured butter, kasuri methi', 'Mild', TRUE, TRUE),
+    (v_item_paneer_makhani, v_rest_id, v_cat_indian, v_st_main, 'Paneer Makhani Royale',
+     'Charcoal-grilled malai paneer cubes simmered in velvety San Marzano tomato, cashew, and fenugreek makhani gravy.',
+     39000, 'veg', 18, 500, 'https://images.unsplash.com/photo-1546833999-b9f581a1996d?auto=format&fit=crop&w=800&q=80',
+     ARRAY['Dairy', 'Tree Nuts'], 'Charred paneer, tomato puree, cultured white butter, cashews, kasuri methi', 'Mild', TRUE, TRUE),
 
     (v_item_dal_makhani, v_rest_id, v_cat_indian, v_st_main, '24-Hour Dal Makhani',
      'Whole black urad lentils slow-simmered overnight with white butter and cream.',
@@ -1089,10 +1089,10 @@ BEGIN
      9500, 'veg', 6, 500, 'https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=800&q=80',
      ARRAY['Gluten', 'Dairy'], 'Refined wheat flour, yeast, roasted garlic, butter', 'None', TRUE, TRUE),
 
-    ('44444444-4444-4444-8444-444444444406', v_rest_id, v_cat_main, v_st_main, 'Herb-Crusted Grilled Salmon Bowl',
-     'Pan-seared Norwegian salmon over saffron quinoa, charred broccolini, and citrus emulsion.',
-     68000, 'non_veg', 20, 500, 'https://images.unsplash.com/photo-1467003909585-2f8a72700288?auto=format&fit=crop&w=800&q=80',
-     ARRAY['Fish'], 'Atlantic salmon, quinoa, broccolini, lemon butter', 'Mild', FALSE, TRUE),
+    ('44444444-4444-4444-8444-444444444406', v_rest_id, v_cat_main, v_st_main, 'Charred Tofu & Saffron Quinoa Bowl',
+     'Herb-marinated crispy tofu over saffron quinoa, charred broccolini, roasted peppers, and citrus emulsion.',
+     42000, 'veg', 18, 500, 'https://images.unsplash.com/photo-1476124369491-e7addf5db371?auto=format&fit=crop&w=800&q=80',
+     ARRAY['Soy'], 'Organic tofu, saffron quinoa, broccolini, bell peppers, lemon herb olive oil', 'Mild', FALSE, TRUE),
 
     ('44444444-4444-4444-8444-444444444407', v_rest_id, v_cat_main, v_st_main, 'Subz Dum Biryani',
      'Fragrant aged basmati rice layered with seasonal vegetables, saffron milk, and mint.',
@@ -1122,16 +1122,16 @@ BEGIN
      45000, 'veg', 15, 500, 'https://images.unsplash.com/photo-1574071318508-1cdbab80d002?auto=format&fit=crop&w=800&q=80',
      ARRAY['Gluten', 'Dairy'], 'Sourdough, tomato passata, fresh burrata, sweet basil, olive oil', 'None', TRUE, TRUE),
 
-    ('44444444-4444-4444-8444-444444444412', v_rest_id, v_cat_pizza, v_st_main, 'Smoked Pepperoni & Hot Honey Pizza',
-     'Wood-fired sourdough layered with mozzarella, smoked chicken pepperoni, and wildflower chilli honey.',
-     52000, 'non_veg', 16, 500, 'https://images.unsplash.com/photo-1628840042765-356cda07504e?auto=format&fit=crop&w=800&q=80',
-     ARRAY['Gluten', 'Dairy'], 'Sourdough, mozzarella, chicken pepperoni, chilli-infused honey', 'Medium', TRUE, TRUE),
+    ('44444444-4444-4444-8444-444444444412', v_rest_id, v_cat_pizza, v_st_main, 'Wood-Fired Truffle Funghi & Hot Honey Pizza',
+     'Wood-fired sourdough layered with mozzarella, roasted wild mushrooms, caramelized onions, and wildflower chilli honey.',
+     49000, 'veg', 16, 500, 'https://images.unsplash.com/photo-1574071318508-1cdbab80d002?auto=format&fit=crop&w=800&q=80',
+     ARRAY['Gluten', 'Dairy'], 'Sourdough, mozzarella, cremini & shiitake mushrooms, caramelized onions, chilli honey', 'Medium', TRUE, TRUE),
 
     -- Burgers
-    (v_item_truffle_burger, v_rest_id, v_cat_burgers, v_st_main, 'Double Smash Brioche Burger',
-     'Two seared spiced chicken or plant-based patties, aged cheddar, caramelized onions, house burger sauce.',
-     37000, 'non_veg', 14, 500, 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=800&q=80',
-     ARRAY['Gluten', 'Dairy', 'Egg'], 'Brioche bun, seared patty, cheddar, pickles, roasted garlic aioli', 'Medium', TRUE, TRUE),
+    (v_item_veg_burger, v_rest_id, v_cat_burgers, v_st_main, 'Double Smash Crispy Veg Brioche Burger',
+     'Two seared spiced garden & chickpea-herb patties, aged cheddar, caramelized onions, and eggless burger sauce.',
+     35000, 'veg', 14, 500, 'https://images.unsplash.com/photo-1550547660-d9450f859349?auto=format&fit=crop&w=800&q=80',
+     ARRAY['Gluten', 'Dairy'], 'Eggless brioche bun, crispy veggie patties, aged cheddar, pickles, roasted garlic dip', 'Medium', TRUE, TRUE),
 
     ('44444444-4444-4444-8444-444444444414', v_rest_id, v_cat_burgers, v_st_main, 'Crispy Halloumi & Avocado Burger',
      'Golden panko-crusted halloumi, smashed avocado, pickled slaw, and chipotle mayo on toasted brioche.',
@@ -1155,10 +1155,10 @@ BEGIN
      29000, 'veg', 8, 500, 'https://images.unsplash.com/photo-1551024601-bec78aea704b?auto=format&fit=crop&w=800&q=80',
      ARRAY['Dairy', 'Gluten', 'Tree Nuts'], 'Cream cheese, khoya, cardamom, saffron syrup, pistachios', 'None', TRUE, TRUE),
 
-    ('44444444-4444-4444-8444-444444444418', v_rest_id, v_cat_des, v_st_des, 'Belgian Dark Chocolate Lava Cake',
-     'Warm 70% dark chocolate fondant with a molten ganache center and Madagascar vanilla bean gelato.',
-     31000, 'egg', 12, 500, 'https://images.unsplash.com/photo-1624353365286-3f8d62daad51?auto=format&fit=crop&w=800&q=80',
-     ARRAY['Dairy', 'Gluten', 'Egg'], '70% Belgian dark chocolate, butter, eggs, vanilla gelato', 'None', TRUE, TRUE),
+    ('44444444-4444-4444-8444-444444444418', v_rest_id, v_cat_des, v_st_des, 'Eggless Belgian Dark Chocolate Lava Cake',
+     'Warm 100% eggless 70% dark chocolate fondant with a molten ganache center and Madagascar vanilla bean gelato.',
+     31000, 'veg', 12, 500, 'https://images.unsplash.com/photo-1624353365286-3f8d62daad51?auto=format&fit=crop&w=800&q=80',
+     ARRAY['Dairy', 'Gluten'], '100% eggless 70% Belgian dark chocolate, cultured butter, vanilla bean gelato', 'None', TRUE, TRUE),
 
     -- Special Offers & Unavailable Demo Item
     ('44444444-4444-4444-8444-444444444419', v_rest_id, v_cat_offers, v_st_main, 'Royal Vegetarian Feast Combo',
@@ -1166,10 +1166,10 @@ BEGIN
      79900, 'veg', 20, 500, 'https://images.unsplash.com/photo-1585937421612-70a008356fbe?auto=format&fit=crop&w=800&q=80',
      ARRAY['Dairy', 'Gluten', 'Tree Nuts'], 'Paneer tikka, dal makhani, garlic naan, mango lassi combo', 'Medium', TRUE, TRUE),
 
-    ('44444444-4444-4444-8444-444444444420', v_rest_id, v_cat_offers, v_st_tandoor, 'Seasonal Truffle Lobster Thermidor',
-     'Limited weekend chef special â€” currently sold out for this service.',
-     125000, 'non_veg', 25, 500, 'https://images.unsplash.com/photo-1534422298391-e4f8c172dddb?auto=format&fit=crop&w=800&q=80',
-     ARRAY['Shellfish', 'Dairy'], 'Fresh lobster, gruyere, black truffle, cognac cream', 'None', FALSE, FALSE)
+    ('44444444-4444-4444-8444-444444444420', v_rest_id, v_cat_offers, v_st_tandoor, 'Seasonal Kashmiri Morel (Gucchi) Pulao',
+     'Limited weekend wild-harvested Himalayan morel mushroom pulao — currently sold out for this service.',
+     95000, 'veg', 25, 500, 'https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?auto=format&fit=crop&w=800&q=80',
+     ARRAY['Dairy', 'Tree Nuts'], 'Himalayan gucchi mushrooms, aged basmati, saffron, pistachios', 'None', FALSE, FALSE)
   ON CONFLICT (id) DO NOTHING;
 
   -- 7. Menu Customizations
@@ -1185,18 +1185,18 @@ BEGIN
     ('66666666-6666-4666-8666-666666666607', v_item_margherita, 'Toppings', 'Extra Burrata Ball', 'multiple', FALSE, 12000, 3),
     ('66666666-6666-4666-8666-666666666608', v_item_margherita, 'Toppings', 'Truffle Drizzle', 'multiple', FALSE, 6000, 4),
 
-    ('66666666-6666-4666-8666-666666666609', v_item_truffle_burger, 'Add-ons', 'Extra Aged Cheddar', 'multiple', FALSE, 4500, 1),
-    ('66666666-6666-4666-8666-666666666610', v_item_truffle_burger, 'Add-ons', 'Side Truffle Fries', 'multiple', FALSE, 9500, 2),
+    ('66666666-6666-4666-8666-666666666609', v_item_veg_burger, 'Add-ons', 'Extra Aged Cheddar', 'multiple', FALSE, 4500, 1),
+    ('66666666-6666-4666-8666-666666666610', v_item_veg_burger, 'Add-ons', 'Side Truffle Fries', 'multiple', FALSE, 9500, 2),
 
-    ('66666666-6666-4666-8666-666666666611', v_item_butter_chicken, 'Portion', 'Regular Bowl', 'single', FALSE, 0, 1),
-    ('66666666-6666-4666-8666-666666666612', v_item_butter_chicken, 'Portion', 'Family Share Pot', 'single', FALSE, 24000, 2)
+    ('66666666-6666-4666-8666-666666666611', v_item_paneer_makhani, 'Portion', 'Regular Bowl', 'single', FALSE, 0, 1),
+    ('66666666-6666-4666-8666-666666666612', v_item_paneer_makhani, 'Portion', 'Family Share Pot', 'single', FALSE, 24000, 2)
   ON CONFLICT (id) DO NOTHING;
 
   -- 8. Ingredients & Recipes
   INSERT INTO public.ingredients (id, restaurant_id, name, unit, current_stock, min_threshold, cost_per_unit_paise)
   VALUES
     (v_ing_paneer, v_rest_id, 'Fresh Malai Paneer', 'kg', 25.000, 5.000, 42000),
-    (v_ing_chicken, v_rest_id, 'Boneless Chicken Thigh', 'kg', 30.000, 6.000, 36000),
+    (v_ing_mushrooms, v_rest_id, 'Button & Wild Mushrooms', 'kg', 24.000, 5.000, 34000),
     (v_ing_flour, v_rest_id, 'Artisan Sourdough & Naan Flour', 'kg', 50.000, 10.000, 8000),
     (v_ing_mozzarella, v_rest_id, 'Fresh Mozzarella & Burrata', 'kg', 18.000, 4.000, 68000),
     (v_ing_mango, v_rest_id, 'Alphonso Mango Pulp', 'litre', 16.000, 3.000, 29000),
@@ -1206,8 +1206,8 @@ BEGIN
   INSERT INTO public.recipes (menu_item_id, ingredient_id, quantity_required)
   VALUES
     (v_item_paneer_tikka, v_ing_paneer, 0.220),
-    (v_item_butter_chicken, v_ing_chicken, 0.250),
-    (v_item_butter_chicken, v_ing_butter, 0.060),
+    (v_item_paneer_makhani, v_ing_paneer, 0.240),
+    (v_item_paneer_makhani, v_ing_butter, 0.060),
     (v_item_dal_makhani, v_ing_butter, 0.050),
     (v_item_garlic_naan, v_ing_flour, 0.120),
     (v_item_garlic_naan, v_ing_butter, 0.025),

@@ -12,7 +12,7 @@ import type { AppConfig } from '../config/env.js';
 import type { RestaurantRepository } from '../repositories/types.js';
 import { requireStaffRole } from '../middleware/auth.js';
 import { validateBody } from '../middleware/validate.js';
-import { asyncHandler } from '../utils/errors.js';
+import { AppError, asyncHandler } from '../utils/errors.js';
 import { generateOwnerReportPdf } from '../services/pdfService.js';
 
 export function createOwnerRouter(
@@ -173,6 +173,16 @@ export function createOwnerRouter(
     })
   );
 
+  const assertPureVegDietary = (dietaryType?: string) => {
+    if (dietaryType && dietaryType !== 'veg') {
+      throw new AppError(
+        400,
+        'PURE_VEG_ONLY',
+        'This restaurant serves a 100% Pure Vegetarian (Eggless) menu only.'
+      );
+    }
+  };
+
   // Menu Management
   router.get(
     '/menu',
@@ -188,6 +198,7 @@ export function createOwnerRouter(
     requireMenu,
     validateBody(menuItemUpsertSchema),
     asyncHandler(async (req, res) => {
+      assertPureVegDietary(req.body.dietaryType);
       const item = await repo.createMenuItem(req.staff!.restaurantId, req.staff!.userId, req.body);
       res.status(201).json({ item });
     })
@@ -198,6 +209,7 @@ export function createOwnerRouter(
     requireMenu,
     validateBody(menuItemUpsertSchema.partial()),
     asyncHandler(async (req, res) => {
+      assertPureVegDietary(req.body.dietaryType);
       const item = await repo.updateMenuItem(
         req.staff!.restaurantId,
         req.params.id,

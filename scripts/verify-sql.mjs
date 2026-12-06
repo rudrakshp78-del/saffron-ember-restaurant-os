@@ -35,6 +35,7 @@ const FORBIDDEN_GATEWAY_TERMS = ['razorpay', 'stripe', 'paypal', 'cashfree', 'pa
 const schemaSql = fs.readFileSync(path.join(rootDir, 'supabase/migrations/001_schema.sql'), 'utf8');
 const rpcSql = fs.readFileSync(path.join(rootDir, 'supabase/migrations/002_rpc_functions.sql'), 'utf8');
 const rlsSql = fs.readFileSync(path.join(rootDir, 'supabase/migrations/003_rls_and_storage.sql'), 'utf8');
+const pureVegSql = fs.readFileSync(path.join(rootDir, 'supabase/migrations/004_pure_veg_menu.sql'), 'utf8');
 const seedSql = fs.readFileSync(path.join(rootDir, 'supabase/seed.sql'), 'utf8');
 
 const errors = [];
@@ -50,11 +51,15 @@ for (const tbl of REQUIRED_TABLES) {
   }
 }
 
-const combinedSql = `${schemaSql}\n${rpcSql}\n${rlsSql}\n${seedSql}`.toLowerCase();
+const combinedSql = `${schemaSql}\n${rpcSql}\n${rlsSql}\n${pureVegSql}\n${seedSql}`.toLowerCase();
 for (const term of FORBIDDEN_GATEWAY_TERMS) {
   if (combinedSql.includes(term)) {
     errors.push(`Forbidden payment gateway term found in SQL: ${term}`);
   }
+}
+
+if (seedSql.includes("'non_veg'") || seedSql.includes("'egg'")) {
+  errors.push("Seed SQL must remain 100% pure veg ('veg' only)");
 }
 
 if (!rpcSql.includes('send_order_to_kitchen_atomic')) {

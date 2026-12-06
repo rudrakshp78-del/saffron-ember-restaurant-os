@@ -65,7 +65,7 @@ export function LandingPage() {
               <h1 className="font-display text-lg font-bold tracking-tight text-stone-900">
                 Saffron & Ember Kitchen
               </h1>
-              <p className="text-xs text-stone-500">QR Dining & Counter-Billing OS</p>
+              <p className="text-xs font-medium text-emerald-700">100% Pure Veg • QR Dining & Counter-Billing OS</p>
             </div>
           </div>
 
@@ -132,8 +132,8 @@ export function LandingPage() {
 
         <section className="no-print grid gap-10 lg:grid-cols-12 lg:items-center">
           <div className="space-y-6 lg:col-span-7">
-            <div className="inline-flex items-center gap-2 rounded-full border border-ember-200 bg-ember-50 px-3.5 py-1.5 text-xs font-bold text-ember-700">
-              <Sparkles className="h-3.5 w-3.5" /> Mobile-First QR Ordering • Real-Time Kitchen •
+            <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3.5 py-1.5 text-xs font-bold text-emerald-800">
+              <Sparkles className="h-3.5 w-3.5 text-emerald-600" /> 100% Pure Veg Kitchen • Mobile-First QR Ordering •
               Counter Billing
             </div>
             <h2 className="font-display text-4xl font-bold leading-tight text-stone-900 sm:text-5xl">

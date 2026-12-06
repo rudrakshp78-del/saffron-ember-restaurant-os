@@ -34,19 +34,16 @@ function buildDeterministicMenuResponse(params: {
   currencySymbol: string;
 }): AiAssistantResult {
   const query = params.message.toLowerCase();
-  const available = params.menuItems.filter((item) => item.is_available);
+  const available = params.menuItems.filter((item) => item.is_available && item.dietary_type === 'veg');
+
+  const askedNonVegOrEgg =
+    params.dietaryPreference === 'non_veg' ||
+    params.dietaryPreference === 'egg' ||
+    /\b(non[\s-]?veg|chicken|salmon|meat|pepperoni|fish|seafood|lobster|mutton|egg|omelette)\b/.test(
+      query
+    );
 
   let pool = available;
-  if (params.dietaryPreference && params.dietaryPreference !== 'all') {
-    pool = pool.filter((item) => item.dietary_type === params.dietaryPreference);
-  } else if (
-    /\b(veg|vegetarian|vegan|paneer)\b/.test(query) &&
-    !/\bnon[\s-]?veg\b/.test(query)
-  ) {
-    pool = pool.filter((item) => item.dietary_type === 'veg');
-  } else if (/\b(non[\s-]?veg|chicken|salmon|meat|pepperoni)\b/.test(query)) {
-    pool = pool.filter((item) => item.dietary_type === 'non_veg');
-  }
 
   // Allergen exclusions explicitly requested by customer
   const excludedAllergens: string[] = [];
@@ -105,9 +102,11 @@ function buildDeterministicMenuResponse(params: {
     return `• ${p.name} (${formatCurrency(p.price_paise, params.currencySymbol)}, ~${p.prep_time_minutes} min) — ${p.description} [${allergens}]`;
   });
 
-  const prefix = unavailableMatch
-    ? `Note: ${unavailableMatch.name} is currently marked unavailable. Here are verified available alternatives from our live menu:`
-    : 'Here are verified dishes currently available on our live menu:';
+  const prefix = askedNonVegOrEgg
+    ? 'Note: We are a 100% Pure Vegetarian (Eggless) kitchen and do not serve non-veg or egg dishes. Here are our popular pure veg favorites currently available:'
+    : unavailableMatch
+      ? `Note: ${unavailableMatch.name} is currently marked unavailable. Here are verified available pure veg alternatives from our live menu:`
+      : 'Here are verified 100% Pure Veg dishes currently available on our live menu:';
 
   return {
     reply: `${prefix}\n\n${lines.join('\n')}\n\nTap any suggested dish card below if you would like to customize and add it to your cart.`,
@@ -125,7 +124,7 @@ export async function queryMenuAssistant(params: {
   currencySymbol: string;
 }): Promise<AiAssistantResult> {
   const { config, menuItems, currencySymbol } = params;
-  const availableItems = menuItems.filter((m) => m.is_available);
+  const availableItems = menuItems.filter((m) => m.is_available && m.dietary_type === 'veg');
   const availableMap = new Map(availableItems.map((m) => [m.id, m]));
 
   const gatewayToken = config.aiGatewayApiKey || config.vercelOidcToken;
@@ -140,28 +139,31 @@ export async function queryMenuAssistant(params: {
     return buildDeterministicMenuResponse(params);
   }
 
-  const catalogSummary = menuItems.map((m) => ({
-    id: m.id,
-    name: m.name,
-    category: m.category_name,
-    price: formatCurrency(m.price_paise, currencySymbol),
-    dietary: m.dietary_type,
-    available: m.is_available,
-    prepMinutes: m.prep_time_minutes,
-    spiceLevel: m.spice_level,
-    popular: m.is_popular,
-    allergens: m.allergens,
-    ingredients: m.ingredients_summary,
-  }));
+  const catalogSummary = menuItems
+    .filter((m) => m.dietary_type === 'veg')
+    .map((m) => ({
+      id: m.id,
+      name: m.name,
+      category: m.category_name,
+      price: formatCurrency(m.price_paise, currencySymbol),
+      dietary: m.dietary_type,
+      available: m.is_available,
+      prepMinutes: m.prep_time_minutes,
+      spiceLevel: m.spice_level,
+      popular: m.is_popular,
+      allergens: m.allergens,
+      ingredients: m.ingredients_summary,
+    }));
 
   const systemPrompt = [
-    'You are the Menu Concierge AI for a restaurant. Answer ONLY using the verified JSON menu catalog provided below.',
+    'You are the Menu Concierge AI for a 100% Pure Vegetarian (Eggless) restaurant. Answer ONLY using the verified JSON menu catalog provided below.',
     'STRICT RULES:',
     '1. NEVER invent dish names, prices, ingredients, or availability.',
     '2. NEVER claim an item with available=false is available.',
     '3. NEVER place or modify an order directly or quote a final bill total (all bills are computed deterministically at checkout).',
-    '4. Respond with valid JSON only: {"reply": string, "suggestedItemIds": string[]} where suggestedItemIds contains at most 4 exact UUIDs from available=true items.',
-    `Verified Live Menu Catalog:\n${JSON.stringify(catalogSummary)}`,
+    '4. If a guest asks for non-veg or egg items, politely state that this is a 100% Pure Vegetarian (Eggless) kitchen and suggest our best pure veg dishes from the catalog.',
+    '5. Respond with valid JSON only: {"reply": string, "suggestedItemIds": string[]} where suggestedItemIds contains at most 4 exact UUIDs from available=true items.',
+    `Verified Live Pure Veg Menu Catalog:\n${JSON.stringify(catalogSummary)}`,
   ].join('\n');
 
   try {

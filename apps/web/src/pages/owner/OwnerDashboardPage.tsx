@@ -21,7 +21,6 @@ import {
   formatCurrency,
   ROLE_PERMISSIONS,
   type Category,
-  type DietaryType,
   type KitchenStation,
   type MenuItem,
   type OrderPolicy,
@@ -67,7 +66,6 @@ export function OwnerDashboardPage() {
   const [newDishPrice, setNewDishPrice] = useState('299');
   const [newDishCat, setNewDishCat] = useState('');
   const [newDishStation, setNewDishStation] = useState('');
-  const [newDishDietary, setNewDishDietary] = useState<DietaryType>('veg');
   const [newDishPrep, setNewDishPrep] = useState('15');
   const [newDishGst, setNewDishGst] = useState('500');
   const [newDishImage, setNewDishImage] = useState('');
@@ -305,7 +303,7 @@ export function OwnerDashboardPage() {
           name: newDishName.trim(),
           description: newDishDesc.trim(),
           pricePaise: Math.round(Number(newDishPrice) * 100),
-          dietaryType: newDishDietary,
+          dietaryType: 'veg',
           prepTimeMinutes: Number(newDishPrep),
           gstRateBps: Number(newDishGst),
           taxCategory: 'RESTAURANT_FOOD',
@@ -851,15 +849,9 @@ export function OwnerDashboardPage() {
                   placeholder="Price (₹)"
                   className="rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono"
                 />
-                <select
-                  value={newDishDietary}
-                  onChange={(e) => setNewDishDietary(e.target.value as DietaryType)}
-                  className="rounded-xl border border-slate-300 px-3 py-2 text-sm"
-                >
-                  <option value="veg">Veg</option>
-                  <option value="non_veg">Non-Veg</option>
-                  <option value="egg">Egg</option>
-                </select>
+                <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-800">
+                  <DietaryBadge type="veg" showLabel /> (100% Pure Veg Kitchen)
+                </div>
                 <select
                   value={newDishCat || menuQuery.data?.catalog.categories[0]?.id || ''}
                   onChange={(e) => setNewDishCat(e.target.value)}
