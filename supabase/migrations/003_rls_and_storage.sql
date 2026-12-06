@@ -205,6 +205,17 @@ END;
 $$;
 
 -- ============================================================================
+-- Explicit PostgreSQL Schema & Table Grants (ensures service_role & RLS work)
+-- ============================================================================
+GRANT USAGE ON SCHEMA public TO anon, authenticated, service_role;
+GRANT ALL ON ALL TABLES IN SCHEMA public TO service_role;
+GRANT ALL ON ALL SEQUENCES IN SCHEMA public TO service_role;
+GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA public TO service_role;
+GRANT SELECT ON public.restaurants, public.categories, public.menu_items, public.menu_customizations, public.kitchen_stations TO anon;
+GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO authenticated;
+GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO authenticated;
+
+-- ============================================================================
 -- Supabase Storage Bucket for Menu Food Photos & Restaurant Logo
 -- ============================================================================
 INSERT INTO storage.buckets (id, name, public)
