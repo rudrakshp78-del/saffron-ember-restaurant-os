@@ -27,8 +27,16 @@ export function loadConfig(): AppConfig {
   return {
     port: Number(process.env.PORT || 4000),
     nodeEnv: process.env.NODE_ENV || 'development',
-    supabaseUrl: process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || '',
-    supabaseAnonKey: process.env.SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY || '',
+    supabaseUrl:
+      process.env.SUPABASE_URL ||
+      process.env.VITE_SUPABASE_URL ||
+      process.env.NEXT_PUBLIC_SUPABASE_URL ||
+      '',
+    supabaseAnonKey:
+      process.env.SUPABASE_ANON_KEY ||
+      process.env.VITE_SUPABASE_ANON_KEY ||
+      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
+      '',
     supabaseServiceRoleKey: process.env.SUPABASE_SERVICE_ROLE_KEY || '',
     sessionHmacSecret: process.env.SESSION_HMAC_SECRET || '',
     corsAllowedOrigins: allowedRaw
